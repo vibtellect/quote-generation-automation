@@ -1,0 +1,146 @@
+{
+  "name": "KI-Angebotserstellung",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "quote-generation",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body || $input.first().json;\n\nconst input = {\n  firma: payload.firma || payload.company || '',\n  projektart: payload.projektart || payload.project_type || '',\n  anforderungen: payload.anforderungen || payload.requirements || '',\n  budget: payload.budget || 'nicht angegeben',\n  kontakt: payload.kontakt || payload.contact || '',\n};\n\nif (!input.firma || !input.projektart || !input.anforderungen || !input.kontakt) {\n  throw new Error('Pflichtfelder fehlen: firma, projektart, anforderungen, kontakt');\n}\n\nreturn [{ json: input }];"
+      },
+      "id": "validate-input",
+      "name": "Validate Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Firma: {{ $json.firma }}\nProjektart: {{ $json.projektart }}\nAnforderungen: {{ $json.anforderungen }}\nBudget: {{ $json.budget }}\nKontakt: {{ $json.kontakt }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "System",
+              "message": "Erstelle ein kompaktes Projektangebot fuer einen Cloud+KI-Dienstleister. Antworte NUR mit validem JSON in dieser Struktur:\n{\n  \"projektzusammenfassung\": \"string\",\n  \"leistungen\": [\n    {\"titel\": \"string\", \"beschreibung\": \"string\", \"tage\": 0, \"tagessatz\": 1200}\n  ],\n  \"zeitraum\": \"string\",\n  \"gesamtpreis_netto\": 0,\n  \"hinweise\": [\"string\"]\n}"
+            }
+          ]
+        }
+      },
+      "id": "basic-llm-chain",
+      "name": "Basic LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "model": "amazon.nova-micro-v1:0",
+        "options": {}
+      },
+      "id": "aws-bedrock-chat-model",
+      "name": "AWS Bedrock Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAwsBedrock",
+      "typeVersion": 1,
+      "position": [680, 500],
+      "credentials": {
+        "aws": {
+          "id": "aws-credentials",
+          "name": "AWS account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = $input.first().json;\nconst text = out.output || out.content?.[0]?.text || out.content || out.text || out.response || JSON.stringify(out);\n\nlet offer;\ntry {\n  const jsonMatch = String(text).match(/\\{[\\s\\S]*\\}/);\n  offer = JSON.parse(jsonMatch ? jsonMatch[0] : text);\n} catch (e) {\n  throw new Error('Bedrock-Antwort ist kein valides JSON: ' + String(text).slice(0, 300));\n}\n\nconst now = new Date();\nconst offerNumber = `ANG-${now.getFullYear()}-${String(now.getTime()).slice(-6)}`;\n\nreturn [{\n  json: {\n    success: true,\n    angebotsnummer: offerNumber,\n    erstellt_am: now.toISOString().slice(0, 10),\n    angebot: offer\n  }\n}];"
+      },
+      "id": "build-response",
+      "name": "Build Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1120, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Input": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AWS Bedrock Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Build Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": ["demo", "quote", "proposal", "aws"]
+}

@@ -1,0 +1,12 @@
+{
+  "firma": "Metallwerk Brandt GmbH",
+  "kontakt": {
+    "name": "Thomas Brandt",
+    "email": "t.brandt@metallwerk-brandt.example.de",
+    "telefon": "+49 521 993300"
+  },
+  "projektart": "Predictive Maintenance System für Produktionsanlagen",
+  "anforderungen": "Wir betreiben 12 CNC-Fräsmaschinen und 8 Pressen. Ungeplante Ausfälle kosten uns im Schnitt 8.000 EUR/Stunde. Wir möchten ein KI-System, das Sensordaten (Vibration, Temperatur, Stromaufnahme) in Echtzeit analysiert und Wartungsbedarf 48-72 Stunden im Voraus erkennt. Daten kommen von bestehenden Siemens S7-SPS-Systemen. AWS oder Azure sind beide akzeptabel. Wir haben keinen Data-Science-Mitarbeiter intern.",
+  "budget": "40.000 - 80.000 EUR",
+  "zeitrahmen": "Pilotphase (3 Maschinen) bis Q2 2026, Vollrollout Q4 2026"
+}

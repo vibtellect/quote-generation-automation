@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: n8nio/n8n:1.76.1
+    restart: unless-stopped
+    ports:
+      - "5680:5678"
+    environment:
+      # ========================================================================
+      # n8n Configuration
+      # ========================================================================
+      - N8N_BASIC_AUTH_ACTIVE=false
+      - N8N_DEFAULT_BINARY_DATA_MODE=filesystem
+      - EXECUTIONS_DATA_PRUNE=true
+      - GENERIC_TIMEZONE=Europe/Berlin
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+
+      # ========================================================================
+      # AWS Bedrock (required)
+      # ========================================================================
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION:-eu-central-1}
+
+      # ========================================================================
+      # SMTP Configuration (optional, for email sending)
+      # ========================================================================
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASS=${SMTP_PASS}
+      - SMTP_FROM=${SMTP_FROM}
+
+      # ========================================================================
+      # Company Data (optional, for templates)
+      # ========================================================================
+      - COMPANY_NAME=${COMPANY_NAME:-BOJATSCHKIN LTD}
+      - COMPANY_EMAIL=${COMPANY_EMAIL:-info@bojatschkin.de}
+      - COMPANY_PHONE=${COMPANY_PHONE}
+      - COMPANY_ADDRESS=${COMPANY_ADDRESS}
+      - COMPANY_LOGO_URL=${COMPANY_LOGO_URL}
+
+      # ========================================================================
+      # Quote Settings (optional)
+      # ========================================================================
+      - QUOTE_PREFIX=${QUOTE_PREFIX:-ANG}
+      - QUOTE_VALIDITY_DAYS=${QUOTE_VALIDITY_DAYS:-30}
+      - DEFAULT_DAY_RATE=${DEFAULT_DAY_RATE:-1200}
+      - DEFAULT_CURRENCY=${DEFAULT_CURRENCY:-EUR}
+
+    volumes:
+      # Persist n8n data
+      - n8n_data:/home/node/.n8n
+      # Mount workflows (read-only)
+      - ./workflows:/workflows:ro
+      # Mount templates (read-only)
+      - ./templates:/templates:ro
+      # Mount prompts (read-only)
+      - ./prompts:/prompts:ro
+
+    networks:
+      - automation-network
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5678/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    # Resource limits (optional, adjust as needed)
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+
+volumes:
+  n8n_data:
+    driver: local
+
+networks:
+  automation-network:
+    driver: bridge

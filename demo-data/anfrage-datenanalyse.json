@@ -1,0 +1,12 @@
+{
+  "firma": "Musterfirma GmbH",
+  "kontakt": {
+    "name": "Max Mustermann",
+    "email": "max@musterfirma.example.de",
+    "telefon": "+49 123 456789"
+  },
+  "projektart": "KI-gestützte Datenanalyse",
+  "anforderungen": "Wir haben 5 Jahre Verkaufsdaten in einem Data Warehouse (Snowflake). Unser Vertriebsteam möchte Vorhersagen für saisonale Nachfrage, Kundenabwanderung (Churn) erkennen und Cross-Selling-Potenziale identifizieren. Dashboard mit wöchentlichem Report gewünscht. 50 Mitarbeiter, B2B-Handelsunternehmen mit 1.200 aktiven Kunden.",
+  "budget": "20.000 - 35.000 EUR",
+  "zeitrahmen": "Start ab April 2026"
+}

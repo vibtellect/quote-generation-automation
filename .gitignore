@@ -1,0 +1,89 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# n8n
+.n8n/
+n8n_data/
+*.db
+*.sqlite
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Node
+node_modules/
+package-lock.json
+yarn.lock
+
+# Build outputs
+dist/
+build/
+
+# AWS
+.aws/credentials
+.aws/config
+
+# Secrets
+*.key
+*.pem
+*.secret
+secrets.json
+credentials.json
+
+# IDE Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# MacOS
+.AppleDouble
+.LSOverride
+._*
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Generated files
+.cache/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Optional npm cache
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Dependencies lock files (optional)
+poetry.lock
+Pipfile.lock

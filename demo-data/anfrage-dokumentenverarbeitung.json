@@ -1,0 +1,12 @@
+{
+  "firma": "Bayerische Logistik Gruppe",
+  "kontakt": {
+    "name": "Dr. Andreas Bergmann",
+    "email": "bergmann@blg-logistics.example.de",
+    "telefon": "+49 89 7777-100"
+  },
+  "projektart": "KI-Dokumentenverarbeitung",
+  "anforderungen": "Shared-Service-Center verarbeitet monatlich ca. 4.000 Eingangsrechnungen manuell in SAP S/4HANA. OCR + KI-Extraktion der Rechnungsdaten, automatische Zuordnung zu Kostenstellen, Freigabe-Workflow. Anbindung an bestehendes DMS (d.velop). 3 Standorte, 800 Mitarbeiter. Pilotphase gewünscht vor Rollout.",
+  "budget": "50.000 - 80.000 EUR (Pilot + Rollout)",
+  "zeitrahmen": "Pilot ab Q2 2026, Rollout Q4 2026"
+}

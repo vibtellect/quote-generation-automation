@@ -1,0 +1,12 @@
+{
+  "firma": "Pflege Aktiv Holding GmbH",
+  "kontakt": {
+    "name": "Sandra Richter",
+    "email": "s.richter@pflege-aktiv.example.de",
+    "telefon": "+49 30 44556677"
+  },
+  "projektart": "KI-gestützte Bewerbungsverarbeitung und Kandidatenvorauswahl",
+  "anforderungen": "Wir sind ein Pflegekonzern mit 2.200 Mitarbeitern an 38 Standorten und erhalten monatlich ca. 600 Bewerbungen (Pflegekräfte, Verwaltung, Führungskräfte). Unser HR-Team (6 Personen) verbringt 60% der Zeit mit dem manuellen Sichten von Unterlagen. Wir brauchen: automatische Extraktion von Qualifikationen aus Bewerbungs-PDFs, Matching gegen Stellenprofile, Priorisierung und Kategorisierung, Integration in unsere bestehende HR-Software (Personio). DSGVO-Konformität ist absolut zwingend, Daten dürfen Deutschland nicht verlassen.",
+  "budget": "20.000 - 35.000 EUR",
+  "zeitrahmen": "Go-Live April 2026"
+}

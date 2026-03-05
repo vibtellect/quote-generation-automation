@@ -1,0 +1,12 @@
+{
+  "firma": "Nordwerk GmbH",
+  "kontakt": {
+    "name": "Klaus-Dieter Hoffmann",
+    "email": "hoffmann@nordwerk.example.de",
+    "telefon": "+49 40 5551234"
+  },
+  "projektart": "KI-Chatbot für Kundenservice",
+  "anforderungen": "Wir betreiben einen Online-Shop mit ca. 2.000 Bestellungen/Tag. Unser Support-Team (8 Personen) bearbeitet täglich ~300 E-Mails und 150 Telefonate. 60% der Anfragen sind Standardfragen (Lieferstatus, Retoure, Zahlungsinfo). Wir möchten einen KI-Chatbot, der diese Standardfragen automatisiert beantwortet und komplexe Fälle an Mitarbeiter weiterleitet. Integration in Zendesk und unseren Shopify-Shop nötig.",
+  "budget": "15.000 - 25.000 EUR",
+  "zeitrahmen": "Go-Live Q3 2026"
+}

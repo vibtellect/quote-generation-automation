@@ -1,0 +1,151 @@
+name: CI - Docker Build & Validation
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Validate JSON Files
+        run: |
+          echo "Checking demo-data JSON files..."
+          for file in demo-data/*.json; do
+            echo "Validating $file..."
+            python3 -m json.tool "$file" > /dev/null || exit 1
+          done
+
+      - name: Validate Markdown
+        run: |
+          echo "Checking Markdown files..."
+          # Check for common markdown issues
+          find . -name "*.md" -type f | while read file; do
+            echo "Checking $file..."
+            [ -s "$file" ] || (echo "Empty file: $file" && exit 1)
+          done
+
+      - name: Check .env.example
+        run: |
+          echo "Validating .env.example..."
+          [ -f .env.example ] || exit 1
+          grep -q "AWS_ACCESS_KEY_ID" .env.example || exit 1
+
+      - name: Validate docker-compose.yml
+        run: |
+          echo "Validating docker-compose.yml..."
+          docker compose config > /dev/null
+
+      - name: Check for secrets
+        run: |
+          echo "Scanning for exposed secrets..."
+          if grep -r "AKIA" --include="*.json" --include="*.yml" --include="*.md" .; then
+            echo "❌ Found exposed AWS credentials!"
+            exit 1
+          fi
+          echo "✅ No secrets detected"
+
+  docker:
+    needs: validate
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build Docker image
+        run: |
+          docker build -f- . << 'EOF'
+          FROM n8nio/n8n:1.76.1
+          COPY workflows /workflows
+          COPY templates /templates
+          COPY prompts /prompts
+          EOF
+
+  test-webhook:
+    needs: validate
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Test JSON Schema
+        run: |
+          echo "Testing quote request schema..."
+          python3 << 'EOF'
+          import json
+          import glob
+
+          # Expected schema
+          required_fields = {"firma", "projektart", "anforderungen", "kontakt"}
+          kontakt_fields = {"name", "email"}
+
+          for file in glob.glob("demo-data/anfrage-*.json"):
+              with open(file) as f:
+                  data = json.load(f)
+
+              # Check required fields
+              missing = required_fields - set(data.keys())
+              if missing:
+                  print(f"❌ {file}: Missing fields {missing}")
+                  exit(1)
+
+              # Check kontakt subfields
+              if "kontakt" in data:
+                  missing_kontakt = kontakt_fields - set(data["kontakt"].keys())
+                  if missing_kontakt:
+                      print(f"❌ {file}: Missing kontakt fields {missing_kontakt}")
+                      exit(1)
+
+              print(f"✅ {file}: Valid")
+
+          print("\n✅ All request schemas valid!")
+          EOF
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Lint Makefile
+        run: |
+          echo "Checking Makefile syntax..."
+          if ! make --dry-run help > /dev/null 2>&1; then
+            echo "❌ Makefile has syntax errors"
+            exit 1
+          fi
+          echo "✅ Makefile valid"
+
+      - name: Check file permissions
+        run: |
+          echo "Checking files don't contain .env secrets..."
+          if grep -r "AWS_SECRET_ACCESS_KEY=" --include="*.json" --include="*.yml" . | grep -v ".env.example"; then
+            echo "❌ Found hardcoded secrets!"
+            exit 1
+          fi
+          echo "✅ No hardcoded secrets found"
+
+  notify:
+    runs-on: ubuntu-latest
+    needs: [ validate, lint ]
+    if: always()
+    steps:
+      - name: Status
+        run: |
+          if [ "${{ needs.validate.result }}" = "success" ] && [ "${{ needs.lint.result }}" = "success" ]; then
+            echo "✅ All checks passed!"
+          else
+            echo "❌ Some checks failed"
+            exit 1
+          fi

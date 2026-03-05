@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angebot {{angebotsnummer}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #333;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20mm;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2563eb;
+        }
+        
+        .company-info h1 {
+            font-size: 18pt;
+            color: #2563eb;
+            margin-bottom: 5px;
+        }
+        
+        .company-info p {
+            font-size: 9pt;
+            color: #666;
+        }
+        
+        .document-title {
+            text-align: right;
+        }
+        
+        .document-title h2 {
+            font-size: 24pt;
+            color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+        
+        .document-title .number {
+            font-size: 11pt;
+            color: #666;
+        }
+        
+        /* Adressen */
+        .addresses {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+        
+        .address-block {
+            width: 45%;
+        }
+        
+        .address-block h3 {
+            font-size: 9pt;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        
+        .address-block p {
+            font-size: 10pt;
+            line-height: 1.8;
+        }
+        
+        /* Meta */
+        .meta {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        
+        .meta-row {
+            display: flex;
+            margin-bottom: 5px;
+        }
+        
+        .meta-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .meta-label {
+            width: 120px;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        /* Content */
+        .content h3 {
+            font-size: 12pt;
+            color: #1a1a1a;
+            margin: 25px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .content p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        /* Leistungen Tabelle */
+        .services-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 10pt;
+        }
+        
+        .services-table th {
+            background: #2563eb;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .services-table th:last-child,
+        .services-table td:last-child {
+            text-align: right;
+        }
+        
+        .services-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .services-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .service-description {
+            font-size: 9pt;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        /* Summen */
+        .totals {
+            width: 50%;
+            margin-left: auto;
+            margin-top: 20px;
+            font-size: 10pt;
+        }
+        
+        .totals-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .totals-row.total {
+            font-size: 12pt;
+            font-weight: 700;
+            color: #2563eb;
+            border-top: 2px solid #2563eb;
+            border-bottom: none;
+            margin-top: 5px;
+            padding-top: 12px;
+        }
+        
+        /* Hinweise */
+        .notes {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-size: 9pt;
+        }
+        
+        .notes h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .notes ul {
+            margin-left: 20px;
+        }
+        
+        .notes li {
+            margin-bottom: 5px;
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 8pt;
+            color: #666;
+            text-align: center;
+        }
+        
+        /* Signature */
+        .signature {
+            margin-top: 60px;
+            display: flex;
+            gap: 40px;
+        }
+        
+        .signature-block {
+            width: 45%;
+        }
+        
+        .signature-line {
+            border-top: 1px solid #333;
+            margin-top: 60px;
+            padding-top: 10px;
+            font-size: 9pt;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="company-info">
+            <h1>{{company_name}}</h1>
+            <p>{{company_address}}</p>
+            <p>{{company_email}} | {{company_phone}}</p>
+        </div>
+        <div class="document-title">
+            <h2>Angebot</h2>
+            <p class="number">Nr. {{angebotsnummer}}</p>
+        </div>
+    </div>
+    
+    <!-- Adressen -->
+    <div class="addresses">
+        <div class="address-block">
+            <h3>Kunde</h3>
+            <p>
+                <strong>{{firma}}</strong><br>
+                {{kontakt}}<br>
+            </p>
+        </div>
+        <div class="address-block">
+            <h3>Angebotsdetails</h3>
+            <p>
+                <strong>Datum:</strong> {{datum}}<br>
+                <strong>Gültig bis:</strong> {{gueltig_bis}}<br>
+                <strong>Zeitraum:</strong> {{zeitraum}}
+            </p>
+        </div>
+    </div>
+    
+    <!-- Projektbeschreibung -->
+    <div class="content">
+        <h3>Projektbeschreibung</h3>
+        <p>{{projektbeschreibung}}</p>
+        
+        <h3>Leistungsumfang</h3>
+        <table class="services-table">
+            <thead>
+                <tr>
+                    <th>Leistung</th>
+                    <th>Tage</th>
+                    <th>Tagessatz</th>
+                    <th>Summe</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each leistungen}}
+                <tr>
+                    <td>
+                        <strong>{{titel}}</strong>
+                        <div class="service-description">{{beschreibung}}</div>
+                    </td>
+                    <td>{{tage}}</td>
+                    <td>{{formatCurrency tagessatz}} EUR</td>
+                    <td><strong>{{formatCurrency (multiply tage tagessatz)}} EUR</strong></td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        
+        <!-- Summen -->
+        <div class="totals">
+            <div class="totals-row">
+                <span>Nettobetrag:</span>
+                <span>{{formatCurrency gesamtpreis_netto}} EUR</span>
+            </div>
+            <div class="totals-row">
+                <span>MWSt ({{mwst_satz}}%):</span>
+                <span>{{formatCurrency mwst}} EUR</span>
+            </div>
+            <div class="totals-row total">
+                <span>Gesamtbetrag:</span>
+                <span>{{formatCurrency gesamtpreis_brutto}} EUR</span>
+            </div>
+        </div>
+        
+        <!-- Hinweise -->
+        <div class="notes">
+            <h4>Zahlungsbedingungen</h4>
+            <p>{{zahlungsbedingungen}}</p>
+            
+            {{#if anmerkungen}}
+            <h4 style="margin-top: 15px;">Hinweise</h4>
+            <p>{{anmerkungen}}</p>
+            {{/if}}
+        </div>
+    </div>
+    
+    <!-- Unterschriften -->
+    <div class="signature">
+        <div class="signature-block">
+            <div class="signature-line">
+                Datum, Unterschrift Kunde
+            </div>
+        </div>
+        <div class="signature-block">
+            <div class="signature-line">
+                Datum, Unterschrift {{company_name}}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer">
+        <p>{{company_name}} | {{company_address}} | {{company_email}}</p>
+        <p>Dieses Angebot wurde automatisch generiert.</p>
+    </div>
+</body>
+</html>
